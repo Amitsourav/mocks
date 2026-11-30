@@ -122,6 +122,26 @@ def _clean(s: str | None) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+_SEMICOLON_RE = re.compile(r";\s+(\S)")
+_EM_DASH_RE = re.compile(r"\s*—\s*")
+
+
+def tidy_text(s: str | None, dash: str = ", ", semicolon: str = ". ") -> str | None:
+    """House style for text students read: no em dashes, no semicolons.
+
+    "a — b" becomes "a{dash}b" (", " by default, titles pass ": "), and
+    "a; b" becomes "a. B" (names pass semicolon=", " to get "a, b"). A string
+    that is only "—" (an empty-value mark) is left alone. Pure and idempotent,
+    so it is safe to run on any text twice.
+    """
+    if not s or s.strip() == "—":
+        return s
+    s = _EM_DASH_RE.sub(dash, s)
+    if semicolon == ". ":
+        return _SEMICOLON_RE.sub(lambda m: ". " + m.group(1).upper(), s)
+    return _SEMICOLON_RE.sub(lambda m: semicolon + m.group(1), s)
+
+
 def _parse_date(s: str | None) -> date | None:
     """'29 June 2026' / '29 Jun 2026' -> date, else None."""
     txt = _clean(s)
@@ -332,8 +352,16 @@ async def _insert_news(
     conn, *, source: str, source_name: str, url: str | None, title: str,
     summary: str | None, category: str, published_at: datetime, relevant: bool = True,
 ) -> bool:
-    """Insert one news item; returns True if newly inserted, False on dedup hit."""
+    """Insert one news item; returns True if newly inserted, False on dedup hit.
+
+    The dedup key is built from the title AS SCRAPED, and only the stored
+    copy is tidied (no em dashes or semicolons). Keying on the tidied text
+    would give rows stored before tidying a different key, and every later
+    run would insert them again as duplicates.
+    """
     key = dedup_key(source, url, title)
+    title = tidy_text(title) or title
+    summary = tidy_text(summary)
     new_id = await conn.fetchval(
         """
         insert into news_items

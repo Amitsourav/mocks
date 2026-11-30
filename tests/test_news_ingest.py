@@ -150,3 +150,22 @@ def test_parse_feed_atom():
 
 def test_parse_feed_malformed_returns_empty():
     assert ni.parse_feed("not xml at all") == []
+
+
+# ---- house style: no em dashes, no semicolons -----------------------------
+
+def test_tidy_text_semicolon_and_em_dash():
+    s = "processed via the German Missions in India — apply early; slots fill fast."
+    assert ni.tidy_text(s) == "processed via the German Missions in India, apply early. Slots fill fast."
+
+
+def test_tidy_text_title_dash_and_placeholder():
+    assert ni.tidy_text("TestAS — aptitude test", dash=": ") == "TestAS: aptitude test"
+    assert ni.tidy_text("—") == "—"          # an empty-value mark stays
+    assert ni.tidy_text(None) is None
+    assert ni.tidy_text("6–8 weeks") == "6–8 weeks"   # en dash ranges are untouched
+
+
+def test_tidy_text_is_idempotent():
+    once = ni.tidy_text("a — b; c")
+    assert ni.tidy_text(once) == once
