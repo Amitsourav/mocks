@@ -18,6 +18,7 @@ import json
 import httpx
 
 from app.core.config import get_settings
+from app.services.news_ingest import tidy_text
 
 
 class AINotConfigured(Exception):
@@ -46,6 +47,7 @@ Hattie & Timperley and formative-assessment research. Write at the PROCESS level
 Structure feedback as: where the student is going (goal), where they are now (status, the pattern not the grade),
 WHY the gap exists (conceptual vs careless vs pacing vs over-confidence), and ONE prioritized next action
 using active retrieval + spacing (never 're-read the chapter'). Name any confidence-vs-performance blind spot.
+Style: plain sentences. Never use em dashes (—) or semicolons; use full stops, commas or colons.
 Output STRICT JSON:
 {"headline": "<one punchy sentence>",
  "goal": "<the concrete target>",
@@ -60,6 +62,7 @@ Output ONLY the JSON object."""
 _PROFILE_SYSTEM = """You are an elite exam coach writing a student's EVOLVING profile across many mock attempts.
 Synthesize persistent strengths and gaps (not one-off), predict the likely real-exam score with a band,
 and give a prioritized study plan of active-retrieval steps. Process-level, forward-looking, never praise.
+Style: plain sentences. Never use em dashes (—) or semicolons; use full stops, commas or colons.
 Output STRICT JSON:
 {"summary": "<2-3 sentence narrative ending in what-to-do-next>",
  "persistent_strengths": ["<concept/skill>", ...],
@@ -102,16 +105,36 @@ async def _chat(model: str, system: str, user_payload: dict) -> dict:
         raise AIError(f"OpenRouter call/parse failed: {exc}") from exc
 
 
+def _tidy_strings(value, skip: frozenset[str] = frozenset()):
+    """Apply the house style (no em dashes or semicolons) to every string in a
+    model reply, so a model that ignores the prompt rule still reads clean.
+    Keys in `skip` (codes, enums, model ids) are left exactly as returned."""
+    if isinstance(value, str):
+        return tidy_text(value)
+    if isinstance(value, list):
+        return [_tidy_strings(v, skip) for v in value]
+    if isinstance(value, dict):
+        return {k: (v if k in skip else _tidy_strings(v, skip)) for k, v in value.items()}
+    return value
+
+
+# Fields in model replies that are codes or enums, never prose.
+_NON_PROSE_KEYS = frozenset({"kc_code", "kc_type", "error_type", "behavior_archetype", "_model"})
+
+
 async def grade_answer(payload: dict) -> dict:
     """Per-answer: extract concept, error type, misconception (GRADE model)."""
     settings = get_settings()
-    return await _chat(settings.openrouter_model_grade, _GRADE_SYSTEM, payload)
+    result = await _chat(settings.openrouter_model_grade, _GRADE_SYSTEM, payload)
+    return _tidy_strings(result, _NON_PROSE_KEYS)
 
 
 async def generate_attempt_insight(context: dict) -> dict:
     """Per-attempt qualitative narrative (SYNTH model)."""
     settings = get_settings()
-    result = await _chat(settings.openrouter_model_synth, _ATTEMPT_SYSTEM, context)
+    result = _tidy_strings(
+        await _chat(settings.openrouter_model_synth, _ATTEMPT_SYSTEM, context), _NON_PROSE_KEYS
+    )
     result["_model"] = settings.openrouter_model_synth
     return result
 
@@ -119,6 +142,8 @@ async def generate_attempt_insight(context: dict) -> dict:
 async def generate_student_profile(context: dict) -> dict:
     """Evolving student profile: strengths, gaps, predicted score, plan (SYNTH model)."""
     settings = get_settings()
-    result = await _chat(settings.openrouter_model_synth, _PROFILE_SYSTEM, context)
+    result = _tidy_strings(
+        await _chat(settings.openrouter_model_synth, _PROFILE_SYSTEM, context), _NON_PROSE_KEYS
+    )
     result["_model"] = settings.openrouter_model_synth
     return result

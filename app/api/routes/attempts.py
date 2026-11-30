@@ -135,7 +135,7 @@ async def submit_attempt(attempt_id: UUID, user: CurrentUser = Depends(get_curre
         return SubmitAck(status="scored", message="Your result is ready.", result_id=result_id)
     return SubmitAck(
         status="submitted",
-        message="We've received your answers — your result will be ready shortly.",
+        message="We've received your answers. Your result will be ready shortly.",
     )
 
 

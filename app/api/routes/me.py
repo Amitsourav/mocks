@@ -181,9 +181,12 @@ async def set_anabin_institution(
     return AnabinInstitutionOut(**dict(inst))
 
 
-# The three dMAT notified UG fields (graduates in these fields must take the
-# dMAT from Summer 2027). Kept in sync with dashboard._DMAT_FIELDS.
-_DMAT_FIELD_KEYS = {"engineering", "commerce_finance_economics", "business_management"}
+# The four dMAT notified UG fields (graduates in these fields must take the
+# dMAT from Summer 2027; Tourism/Hospitality added by APS India on 5 Nov 2026).
+# Kept in sync with dashboard._DMAT_FIELDS.
+_DMAT_FIELD_KEYS = {
+    "engineering", "commerce_finance_economics", "business_management", "tourism_hospitality",
+}
 
 
 @router.post("/academics", response_model=CurrentUser)
@@ -194,7 +197,7 @@ async def set_academics(
     college-readiness formula and the field used to scope the programme list.
 
     Any field may be sent alone; a null leaves the stored value unchanged.
-    Percentages must be 0–100; dmat_field must be one of the three notified fields.
+    Percentages must be 0–100; dmat_field must be one of the four notified fields.
     """
     for label, val in (("UG", payload.ug_percentage), ("Class XII", payload.twelfth_percentage)):
         if val is not None and not (0 <= val <= 100):

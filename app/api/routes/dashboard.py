@@ -66,14 +66,17 @@ _DMAT_UNIVERSITIES = [
 # fields — so effectively every public university sees it. (aps-india.de/dmat)
 _DMAT_ADMISSION_NOTE = (
     "From Summer 2027 the dMAT is a mandatory part of your APS application for degrees in "
-    "Engineering, Commerce/Finance/Economics, or Business/Management — so every German "
-    "public university you apply to in your field receives your dMAT. Admission stays "
-    "holistic: each university weighs it alongside your grades and documents."
+    "Engineering, Commerce/Finance/Economics, Business/Management, or Tourism/Travel/Hotel/"
+    "Hospitality, so every German public university you apply to in your field receives "
+    "your dMAT. Exemptions apply, for example if you passed both JEE Main and JEE Advanced. "
+    "Admission stays holistic: each university weighs it alongside your grades and documents."
 )
 
-# The three dMAT notified UG fields → the DAAD subject keywords that identify
+# The four dMAT notified UG fields → the DAAD subject keywords that identify
 # matching Master's programmes. Graduates in these fields must take the dMAT
-# from Summer 2027. Keys kept in sync with me._DMAT_FIELD_KEYS.
+# from Summer 2027. Tourism/Hospitality was added by APS India on 5 Nov 2026;
+# the JEE Main + Advanced exemption on 26 Nov 2026 (aps-india.de/dmat).
+# Keys kept in sync with me._DMAT_FIELD_KEYS and the frontend's DmatField.
 _DMAT_FIELDS: dict[str, dict] = {
     "engineering": {
         "label": "Engineering",
@@ -98,18 +101,24 @@ _DMAT_FIELDS: dict[str, dict] = {
             "entrepreneur", "supply chain",
         ],
     },
+    "tourism_hospitality": {
+        "label": "Tourism / Travel / Hotel / Hospitality",
+        "keywords": [
+            "tourism", "hospitality", "hotel", "travel", "event management",
+        ],
+    },
 }
 
 _DMAT_DISCLAIMER = (
     "dMAT's first India cohort is 2026, so no official score cut-offs are published yet. "
     "This is an estimate from your degree's Anabin recognition status and your dMAT "
-    "percentile — not a guarantee of admission."
+    "percentile. It is not a guarantee of admission."
 )
 
 _ELIGIBILITY_MEANING = {
-    "H+": "Your degree is recognized in Germany (Anabin H+) — you clear the eligibility bar.",
-    "H+/-": "Recognition is case-by-case for your university (Anabin H+/−) — verify your specific programme.",
-    "H-": "Your degree is not recognized in Germany (Anabin H−) — this blocks admission on its own.",
+    "H+": "Your degree is recognized in Germany (Anabin H+), so you clear the eligibility bar.",
+    "H+/-": "Recognition is case-by-case for your university (Anabin H+/−). Verify your specific programme.",
+    "H-": "Your degree is not recognized in Germany (Anabin H−). This blocks admission on its own.",
 }
 
 
@@ -599,8 +608,8 @@ async def dashboard_strategy(user: CurrentUser = Depends(get_current_user)) -> S
         total_negative_marking_loss=_f(agg["nml"]),
         avg_calibration_gap=_f(agg["cg"]),
         dominant_archetype=arch["behavior_archetype"] if arch else None,
-        pacing_note=(f"{careless_share:.0f}% of your wrong answers were careless (fast-wrong) — "
-                     f"pacing discipline is your cheapest win." if careless_share else None),
+        pacing_note=(f"{careless_share:.0f}% of your wrong answers were careless (fast-wrong). "
+                     f"Pacing discipline is your cheapest win." if careless_share else None),
     )
 
 
@@ -732,15 +741,15 @@ async def college_predictions(user: CurrentUser = Depends(get_current_user)) -> 
         note = f"Add your {need} to see your college readiness."
     elif status_code in ("H-", "H+/-"):
         readiness = "eligibility_risk"
-        note = ("Your degree's recognition status is the blocker — a strong dMAT can't offset it. "
+        note = ("Your degree's recognition status is the blocker, and a strong dMAT can't offset it. "
                 "Resolve eligibility first.")
     else:  # H+, scored
         readiness = _readiness_band(readiness_score)
         note = {
-            "strong": "Recognized degree with strong academics/dMAT — a competitive profile.",
-            "target": "Recognized degree with solid academics — a realistic target with room to push your dMAT.",
-            "reach":  "Recognized, but academics/dMAT sit on the lower side — treat selective programmes as a reach.",
-            "low":    "Recognized degree, but the numbers are low — focus on lifting your dMAT and shortlisting accessible programmes.",
+            "strong": "Recognized degree with strong academics/dMAT: a competitive profile.",
+            "target": "Recognized degree with solid academics: a realistic target with room to push your dMAT.",
+            "reach":  "Recognized, but academics/dMAT sit on the lower side, so treat selective programmes as a reach.",
+            "low":    "Recognized degree, but the numbers are low. Focus on lifting your dMAT and shortlisting accessible programmes.",
         }[readiness]
         if pct is None:
             note += " Take a dMAT mock to complete the picture."
@@ -877,10 +886,10 @@ async def target_programs(
                 "Add your university to check whether your degree is recognized.")
     elif inst["status"] == "H+":
         note = (f"Your degree is recognized (H+). Real Master's programmes at German PUBLIC "
-                f"universities {field_phrase} — grade fit is in your readiness. From Summer 2027 "
+                f"universities {field_phrase}. Grade fit is in your readiness. From Summer 2027 "
                 "you'll apply to these with your dMAT via APS.")
     else:
-        note = ("Your degree's recognition status is a blocker (see readiness) — resolve eligibility "
+        note = ("Your degree's recognition status is a blocker (see readiness). Resolve eligibility "
                 "before targeting these programmes.")
     if field_out is None:
         note += " Set your dMAT field to auto-scope this list."

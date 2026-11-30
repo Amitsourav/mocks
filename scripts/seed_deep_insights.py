@@ -76,7 +76,7 @@ def kc_list_for(subject_name: str) -> list[tuple[str, str, str]]:
         return KC_BY_KEYWORD["english"]
     # fallback generic
     slug = "".join(c for c in n.upper() if c.isalnum())[:10] or "GEN"
-    return [(f"C7_{slug}_{i}", f"{subject_name} — Topic {i}", "concept") for i in range(1, 5)]
+    return [(f"C7_{slug}_{i}", f"{subject_name}: Topic {i}", "concept") for i in range(1, 5)]
 
 
 def get_dsn() -> str | None:
@@ -98,17 +98,17 @@ def craft_attempt_insight(idx: int, n: int, accuracy: float, behavior: dict, wea
     trend = "up from your early mocks" if improving else "still finding your rhythm"
 
     if careless_share >= 45:
-        gap = (f"Most of your lost marks are **careless** — fast wrong answers in {weak_subject}. "
+        gap = (f"Most of your lost marks are **careless**: fast wrong answers in {weak_subject}. "
                f"This is a pacing/checking problem, not a knowledge gap.")
         action = f"Redo a 15-question {weak_subject} set with a strict 'read twice before marking' rule."
-        headline = f"You know more than your score shows — {int(careless_share)}% of misses were careless."
+        headline = f"You know more than your score shows: {int(careless_share)}% of misses were careless."
     elif guess_rate >= 18:
-        gap = (f"You are guessing on hard {weak_subject} items ({guess_rate:.0f}% guess rate) — "
+        gap = (f"You are guessing on hard {weak_subject} items ({guess_rate:.0f}% guess rate), so "
                f"lucky hits mask a real gap.")
-        action = f"Do 10 timed {weak_subject} questions and mark your confidence before each; review every low-confidence one."
+        action = f"Do 10 timed {weak_subject} questions and mark your confidence before each. Review every low-confidence one."
         headline = f"Guessing is hiding your true {weak_subject} gaps."
     else:
-        gap = (f"Your misses in {weak_subject} were slow and wrong — a genuine **conceptual** gap, "
+        gap = (f"Your misses in {weak_subject} were slow and wrong: a genuine **conceptual** gap, "
                f"not carelessness.")
         action = f"Re-derive the core {weak_subject} concept from scratch, then take a 10-question retrieval quiz on it."
         headline = f"{weak_subject} is your highest-leverage fix this attempt."
@@ -117,14 +117,14 @@ def craft_attempt_insight(idx: int, n: int, accuracy: float, behavior: dict, wea
         "headline": headline,
         "goal": "Lift overall accuracy toward 85% while keeping pace under control.",
         "current_status": (f"You scored {accuracy:.0f}% ({trend}). Behaviour archetype: {arche}. "
-                           f"Section accuracy is uneven — {weak_subject} is dragging the total."),
+                           f"Section accuracy is uneven: {weak_subject} is dragging the total."),
         "gap_diagnosis": gap,
-        "calibration_note": ("You tend to move fastest on the questions you get wrong — a sign of "
+        "calibration_note": ("You tend to move fastest on the questions you get wrong, a sign of "
                              "over-confidence on tricky items."),
         "next_actions": [action, "Log the one formula/idea you missed most and re-test it in 3 days."],
-        "recommended_method": "Active retrieval + spaced review (today, +3 days, +1 week) — not re-reading.",
+        "recommended_method": "Active retrieval + spaced review (today, +3 days, +1 week), not re-reading.",
         "behavior_archetype": arche,
-        "pacing_note": f"Avg time/question {behavior['avg_time_ms'] or 0} ms; watch the fast-wrong pattern.",
+        "pacing_note": f"Avg time/question {behavior['avg_time_ms'] or 0} ms. Watch the fast-wrong pattern.",
         "negative_marking_loss": behavior["negative_marking_loss"],
         "guess_rate": guess_rate,
         "calibration_gap": round(min(25.0, careless_share / 3 + guess_rate / 2), 2),
@@ -303,14 +303,14 @@ async def main() -> int:
         predicted = round(min(95, latest_acc + 4), 1)
         summary = (
             f"Across {n} mocks your accuracy has climbed to about {latest_acc:.0f}%, driven mostly by "
-            f"{strong_subject}. Your persistent drag is {weak_subject} — and a recurring habit of rushing the "
+            f"{strong_subject}. Your persistent drag is {weak_subject}, and a recurring habit of rushing the "
             f"questions you get wrong. Fix the {gaps[0] if gaps else weak_subject} gap and tighten pacing, and "
             f"you clear the next band comfortably.")
         study_plan = [
             {"step": 1, "focus": gaps[0] if gaps else weak_subject,
              "action": "Re-derive the concept, then take a 10-question retrieval quiz today and again in 3 days."},
             {"step": 2, "focus": "Careless control",
-             "action": "Do one timed set with a 'read twice, then commit' rule; target <5% careless misses."},
+             "action": "Do one timed set with a 'read twice, then commit' rule. Target <5% careless misses."},
             {"step": 3, "focus": gaps[1] if len(gaps) > 1 else "Mixed revision",
              "action": "Interleave this weak topic with a strong one so retrieval stays effortful."},
         ]

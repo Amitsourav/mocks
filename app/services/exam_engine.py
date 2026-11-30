@@ -489,7 +489,7 @@ async def submit_answer(pool: asyncpg.Pool, user_id: UUID, attempt_id: UUID, pay
             # Overall exam timer (attempt-level), with a small grace for latency.
             expires_at = await conn.fetchval("select expires_at from attempts where id = $1", attempt_id)
             if expires_at is not None and _utcnow() > expires_at + timedelta(seconds=DEADLINE_GRACE_SECONDS):
-                raise EngineError("attempt_expired", "Time is over; answer rejected", 409)
+                raise EngineError("attempt_expired", "Time is over. Answer rejected", 409)
 
             answered_at = _utcnow()
             await conn.execute(

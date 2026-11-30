@@ -62,29 +62,29 @@ def craft_attempt_insight(idx: int, n: int, accuracy: float, behavior: dict, wea
     improving = idx >= n - 3
     trend = "up from your early mocks" if improving else "still finding your rhythm"
     if careless_share >= 45:
-        gap = (f"Most of your lost marks are **careless** — fast wrong answers in {weak_subject}. "
+        gap = (f"Most of your lost marks are **careless**: fast wrong answers in {weak_subject}. "
                f"A pacing/checking problem, not a knowledge gap.")
         action = f"Redo a 15-question {weak_subject} set with a strict 'read twice before marking' rule."
-        headline = f"You know more than your score shows — {int(careless_share)}% of misses were careless."
+        headline = f"You know more than your score shows: {int(careless_share)}% of misses were careless."
     elif guess_rate >= 18:
-        gap = f"You are guessing on hard {weak_subject} items ({guess_rate:.0f}% guess rate) — luck masks a gap."
-        action = f"Do 10 timed {weak_subject} questions, marking confidence first; review every low-confidence one."
+        gap = f"You are guessing on hard {weak_subject} items ({guess_rate:.0f}% guess rate), so luck masks a gap."
+        action = f"Do 10 timed {weak_subject} questions, marking confidence first. Review every low-confidence one."
         headline = f"Guessing is hiding your true {weak_subject} gaps."
     else:
-        gap = f"Your misses in {weak_subject} were slow and wrong — a genuine **conceptual** gap."
+        gap = f"Your misses in {weak_subject} were slow and wrong: a genuine **conceptual** gap."
         action = f"Re-derive the core {weak_subject} concept from scratch, then take a 10-question retrieval quiz on it."
         headline = f"{weak_subject} is your highest-leverage fix this attempt."
     return {
         "headline": headline,
         "goal": "Lift overall accuracy toward 85% while keeping pace under control.",
         "current_status": (f"You scored {accuracy:.0f}% ({trend}). Behaviour archetype: {arche}. "
-                           f"Section accuracy is uneven — {weak_subject} is dragging the total."),
+                           f"Section accuracy is uneven: {weak_subject} is dragging the total."),
         "gap_diagnosis": gap,
-        "calibration_note": "You tend to move fastest on the questions you get wrong — over-confidence on tricky items.",
+        "calibration_note": "You tend to move fastest on the questions you get wrong, a sign of over-confidence on tricky items.",
         "next_actions": [action, "Log the one idea you missed most and re-test it in 3 days."],
-        "recommended_method": "Active retrieval + spaced review (today, +3 days, +1 week) — not re-reading.",
+        "recommended_method": "Active retrieval + spaced review (today, +3 days, +1 week), not re-reading.",
         "behavior_archetype": arche,
-        "pacing_note": f"Avg time/question {behavior['avg_time_ms'] or 0} ms; watch the fast-wrong pattern.",
+        "pacing_note": f"Avg time/question {behavior['avg_time_ms'] or 0} ms. Watch the fast-wrong pattern.",
         "negative_marking_loss": behavior["negative_marking_loss"],
         "guess_rate": guess_rate,
         "calibration_gap": round(min(25.0, careless_share / 3 + guess_rate / 2), 2),
@@ -291,7 +291,7 @@ async def main() -> int:
                 {"step": 1, "focus": gaps[0] if gaps else weak_subject,
                  "action": "Re-derive the concept, then take a 10-question retrieval quiz today and again in 3 days."},
                 {"step": 2, "focus": "Careless control",
-                 "action": "Do one timed set with a 'read twice, then commit' rule; target <5% careless misses."},
+                 "action": "Do one timed set with a 'read twice, then commit' rule. Target <5% careless misses."},
                 {"step": 3, "focus": gaps[1] if len(gaps) > 1 else "Mixed revision",
                  "action": "Interleave this weak topic with a strong one so retrieval stays effortful."},
             ]

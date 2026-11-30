@@ -43,7 +43,7 @@ class UniUsingDmat(BaseModel):
 class SetAcademicsIn(BaseModel):
     ug_percentage: float | None = None
     twelfth_percentage: float | None = None
-    dmat_field: str | None = None    # engineering | commerce_finance_economics | business_management
+    dmat_field: str | None = None    # engineering | commerce_finance_economics | business_management | tourism_hospitality
 
 
 class ReadinessBreakdown(BaseModel):
@@ -108,7 +108,7 @@ class TierSummary(BaseModel):
 
 
 class DmatFieldOut(BaseModel):
-    key: str                    # engineering | commerce_finance_economics | business_management
+    key: str                    # engineering | commerce_finance_economics | business_management | tourism_hospitality
     label: str
 
 
